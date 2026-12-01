@@ -1,0 +1,47 @@
+/* ───────────────────────── reset + base ───────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block-start: 88px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.6 var(--f-body);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+ul[role="list"], ol[role="list"] { list-style: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+p a, li a { color: var(--link); }
+strong { font-weight: 700; }
+code {
+  font-family: var(--f-mono);
+  font-size: .86em;
+  background: var(--paper-2);
+  padding: .05em .3em;
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.wrap { max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter); }
+.visually-hidden {
+  position: absolute !important; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.skip {
+  position: absolute; inset-inline-start: 12px; inset-block-start: -80px; z-index: 100;
+  background: var(--hi); color: var(--on-hi); border: var(--bw) solid var(--ink);
+  padding: 10px 16px; font-weight: 700; text-decoration: none;
+}
+.skip:focus { inset-block-start: 12px; }
+
+.data { font-family: var(--f-mono); font-size: var(--t-data); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

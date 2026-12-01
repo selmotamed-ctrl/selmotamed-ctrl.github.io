@@ -1,0 +1,81 @@
+/* ───────────── résumé: ATS-first, single column, block layout only ─────────────
+   Always black on white (it is a document, not a themed page).
+   Ligatures off so extracted text keeps "fi", "fl", "ff" as separate letters. */
+
+@page { size: A4; margin: 13mm 15mm 15mm; }
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html {
+  color-scheme: light;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0, "dlig" 0;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+body { background: #d9d9d9; color: #000; font: 400 10.2pt/1.4 "Archivo", Arial, Helvetica, sans-serif; }
+a { color: inherit; text-decoration: none; }
+
+/* screen chrome (hidden in print) */
+.toolbar {
+  position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 12px;
+  padding: 12px max(16px, calc(50vw - 105mm)); background: #000;
+}
+.tb-btn {
+  display: inline-block; padding: 9px 16px; font: 800 14px/1.2 "Archivo", sans-serif;
+  background: #fff; color: #000; border: 3px solid #fff;
+}
+.tb-btn--hi { background: #ffe600; border-color: #ffe600; }
+.tb-btn:hover { background: #000; color: #fff; }
+.tb-btn:focus-visible { outline: 3px solid #ffe600; outline-offset: 3px; }
+
+.sheet {
+  display: block; width: 210mm; max-width: calc(100% - 32px);
+  margin: 28px auto 56px; padding: 13mm 15mm 15mm;
+  background: #fff; border: 3px solid #000; box-shadow: 10px 10px 0 #000;
+}
+
+/* header */
+.r-head { border-bottom: 3pt solid #000; padding-bottom: 7pt; margin-bottom: 9pt; }
+.r-head h1 { font: 400 25pt/1 "Archivo Black", "Archivo", Arial, sans-serif; text-transform: uppercase; letter-spacing: -.01em; }
+.r-title { font-weight: 800; font-size: 12pt; margin-top: 4pt; }
+.r-contact { margin-top: 4pt; font-size: 9.3pt; }
+.r-contact .sep { padding: 0 3pt; color: #555; }
+.r-contact a { text-decoration: underline; text-decoration-thickness: .5pt; text-underline-offset: 1.5pt; }
+
+/* sections */
+.r-sec { margin-top: 11pt; }
+.r-sec h2 {
+  font: 800 10.5pt/1.2 "Archivo", Arial, sans-serif; text-transform: uppercase; letter-spacing: 0; /* tracking breaks text extraction ("SUMMAR Y") */
+  border-top: 1.5pt solid #000; padding-top: 3pt; margin-bottom: 4pt;
+  break-after: avoid; page-break-after: avoid;
+}
+.r-sec p + p { margin-top: 1.5pt; }
+.r-skill strong { font-weight: 800; }
+
+.r-job { margin-top: 7pt; break-inside: avoid; page-break-inside: avoid; }
+.r-job:first-of-type { break-inside: auto; page-break-inside: auto; }   /* long current role may split */
+/* flex keeps paint order = text order (role, org, dates); floats would detach dates in extracted text */
+.r-line { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+.r-job h3 { font-size: 10.3pt; font-weight: 400; break-after: avoid; page-break-after: avoid; }
+.r-role { font-weight: 800; }
+.r-org { font-weight: 600; }
+.r-dates { flex: none; font-weight: 600; font-size: 9.3pt; }
+.r-job ul { margin-top: 2pt; list-style: none; }
+/* bullet drawn as a box, not a glyph: list-marker glyphs extract as stray "■" lines */
+.r-job li { position: relative; margin-top: 1.6pt; padding-left: 11pt; orphans: 2; widows: 2; break-inside: avoid; }
+.r-job li::before { content: ""; position: absolute; left: 1pt; top: .52em; width: 3.6pt; height: 3.6pt; background: #000; }
+.r-proj { margin-top: 2pt; }
+.r-proj a { text-decoration: underline; text-decoration-thickness: .5pt; }
+
+.r-sec--pair > div + div { margin-top: 9pt; }
+
+@media print {
+  body { background: #fff; }
+  .toolbar { display: none; }
+  .sheet { width: auto; max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; }
+}
+@media (max-width: 640px) {
+  .sheet { padding: 18px; }
+  .r-line { flex-wrap: wrap; gap: 0 10pt; }
+}

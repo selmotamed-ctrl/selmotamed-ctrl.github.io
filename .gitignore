@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.denylist.local
+*.log
+.DS_Store

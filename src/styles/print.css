@@ -1,0 +1,10 @@
+/* Printing the portfolio page itself: plain ink on paper, no chrome. (The résumé has its own sheet.) */
+@media print {
+  :root { --paper: #fff; --paper-2: #fff; --ink: #000; --muted: #333; --hi: #fff; }
+  .nav, .filters, .btn, .icon-btn, .skip, .arch > summary::after, .stamp--hero { display: none !important; }
+  .dossier, .spec { box-shadow: none; }
+  .section, .contact { padding-block: 24px; }
+  .entry, .dossier, .ledger tr, .approach li { break-inside: avoid; }
+  .arch:not([open]) > .layers { display: block; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; }
+}

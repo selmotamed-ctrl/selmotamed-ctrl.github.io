@@ -1,0 +1,61 @@
+/* ───────────────────────── design tokens ─────────────────────────
+   Concept: "posted & reconciled". A hard-edged statement of account.
+   Black ink on white paper, a highlighter yellow for what matters,
+   rubber-stamp red for status. Nothing soft, nothing blurred.          */
+
+:root {
+  color-scheme: light;
+  --paper: #ffffff;
+  --paper-2: #f2f2f2;          /* zebra rows, inset panels */
+  --ink: #000000;              /* text, rules, shadows */
+  --muted: #4d4d4d;            /* 8.4:1 on paper */
+  --hi: #ffe600;               /* highlighter: surfaces only, always with --on-hi text (15.9:1) */
+  --on-hi: #000000;
+  --stamp: #d4211b;            /* rubber-stamp red: stamp borders/text only (5.6:1 on paper) */
+  --link: #1238d6;             /* inline links (8.4:1) */
+  --focus: #1238d6;
+
+  --bw: 3px;
+  --bw-sm: 2px;
+  --sh: 6px 6px 0 var(--ink);
+  --sh-sm: 3px 3px 0 var(--ink);
+  --sh-lg: 10px 10px 0 var(--ink);
+
+  --gutter: clamp(16px, 4vw, 48px);
+  --maxw: 1240px;
+  --space: clamp(56px, 8vw, 120px);
+
+  --f-display: "Archivo Black", "Archivo", system-ui, sans-serif;
+  --f-body: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --t-h2: clamp(40px, 7.2vw, 104px);
+  --t-h3: clamp(22px, 2.3vw, 30px);
+  --t-lead: clamp(19px, 1.6vw, 22px);
+  --t-body: 17px;
+  --t-small: 15px;
+  --t-data: 13.5px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #000000;
+    --paper-2: #161616;
+    --ink: #ffffff;
+    --muted: #b8b8b8;
+    --stamp: #ff5a4f;
+    --link: #8fb0ff;
+    --focus: #ffe600;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #000000;
+  --paper-2: #161616;
+  --ink: #ffffff;
+  --muted: #b8b8b8;
+  --stamp: #ff5a4f;
+  --link: #8fb0ff;
+  --focus: #ffe600;
+}

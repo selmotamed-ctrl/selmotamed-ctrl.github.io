@@ -1,0 +1,516 @@
+{
+  "meta": {
+    "siteUrl": "https://selmotamed-ctrl.github.io",
+    "resumeFileName": "Salem-Elmotamed-Resume.pdf",
+    "lang": "en",
+    "careerStart": "2019-04",
+    "title": "Salem Elmotamed — Senior Full Stack Engineer",
+    "description": "Senior full stack engineer building the systems money moves through: multi-rail payment gateways, double-entry ledgers, voucher routing and multi-tenant banking SaaS. TypeScript, Bun, Rust and PostgreSQL. Based in Tripoli, Libya.",
+    "maxResumePages": 2
+  },
+
+  "basics": {
+    "name": "Salem Elmotamed",
+    "givenName": "Salem",
+    "familyName": "Elmotamed",
+    "initials": "SE",
+    "headline": "Senior Full Stack Engineer",
+    "availability": { "open": true, "text": "Open to full stack roles" },
+    "location": { "city": "Tripoli", "country": "Libya", "countryCode": "LY" },
+    "email": "s.elmotamed96@gmail.com",
+    "phone": "+218 91 160 0863",
+    "showPhone": { "site": false, "resume": true },
+    "profiles": [
+      { "network": "LinkedIn", "username": "salem-elmotamed-2059b7176", "url": "https://www.linkedin.com/in/salem-elmotamed-2059b7176", "show": { "site": true, "resume": true } },
+      { "network": "GitHub", "username": "selmotamed-ctrl", "url": "https://github.com/selmotamed-ctrl", "show": { "site": true, "resume": true } }
+    ],
+    "summary": {
+      "site": "I build the systems money moves through: multi-rail payment gateways, double-entry ledgers, voucher routing and multi-tenant banking SaaS. I turn ambiguous financial and operational requirements into **auditable, idempotent, well-tested architecture**, and I verify it until it can't surprise anyone.",
+      "resume": "Senior full stack engineer with 7+ years building the systems money moves through: multi-rail payment gateways, sharded double-entry ledgers, voucher routing and multi-tenant banking SaaS. TypeScript/Bun and Rust on PostgreSQL, with Vue and React front ends. Known for correctness-first architecture, idempotent money flows, compliance built into the payment path and exhaustive verification."
+    }
+  },
+
+  "projects": [
+    {
+      "id": "payment-gateway",
+      "order": 1,
+      "tier": "flagship",
+      "code": "CASE-01",
+      "title": "Multi-Rail Payment Gateway",
+      "org": "NeomPay",
+      "period": { "start": "2026", "end": "present" },
+      "status": "pre-production",
+      "tags": ["fintech", "platform", "architecture"],
+      "stack": ["TypeScript", "Bun", "Express 5", "Prisma 7", "Zod 4", "PostgreSQL 18", "PgBouncer", "Valkey", "Vue 3.6 Vapor", "Rust", "ntex", "tokio", "sqlx", "rustls", "Playwright"],
+      "summary": "A payment gateway and payment-links platform that connects merchants to **20 regional payment rails** (wallets, OTP-pull, QR, redirect and embedded card) through one private core that owns a sharded double-entry ledger, with mTLS-isolated portals for merchants, payers and internal operations.",
+      "caseStudy": {
+        "role": "Architect & lead engineer",
+        "problem": "Every regional payment provider has its own protocol, auth scheme and failure modes. Merchants need one API and one checkout. Finance and compliance need every unit of money traceable, every sensitive action approved by a second person, and no ambiguous payment ever retried blindly.",
+        "approach": [
+          { "title": "Private core, isolated edges", "text": "Only the core touches PostgreSQL 18 and the ledger. The admin, merchant and checkout backends are mTLS 1.3 clients with exactly one pinned certificate identity each; they never hold database credentials or keys." },
+          { "title": "Rails as data, not code", "text": "Gateways are declared as flows, steps and status rules behind a six-method contract, with a closed library of 39 transform operations and no `eval`. A version must pass 12 go-live gates before it can take payments." },
+          { "title": "Five-fact success, UNKNOWN by default", "text": "A payment counts as successful only when status, reference, amount, currency and environment all match. Once a money-moving step has started, an ambiguous outcome becomes `UNKNOWN` and is never blindly retried; status writes are compare-and-set." },
+          { "title": "Sharded double-entry ledger", "text": "17 posting scenarios across 11 account types, idempotent on `(refType, refId)`. Hot accounts are sharded with gapless per-shard sequences and deterministic lock ordering, verified checkpoints, a 60-second invariant monitor and append-only tables enforced by database triggers." },
+          { "title": "Compliance in the payment path", "text": "A 22-stage guard runs inside the attempt transaction: sanctions screening with Arabic name normalisation, 7 AML rule types (structuring detection in a single SQL aggregate), Redis/Valkey velocity counters and ledger-escrowed holds. Maker-checker is enforced in both the service and the database." },
+          { "title": "Hardened outbound calls", "text": "HTTPS only, exact host allowlist, DNS resolved once and pinned, no redirects and capped responses, with ten provider auth methods including mTLS and HMAC request signing." },
+          { "title": "TypeScript → Rust with byte-level parity", "text": "30 crates and 9 binaries (`#![forbid(unsafe_code)]`). 1,154 routes ported, 1,311 golden-vector cases generated from the TypeScript implementation, 5,092 Rust tests passing and a 32/32 live-shadow run of the release binaries, which caught two real path-parsing bugs." },
+          { "title": "Verification at every layer", "text": "An emulator for all 20 rails with chaos scenarios, a 1,260-case ledger matrix, a 10,000-iteration money fuzzer, a 1,000-concurrent-confirm test, 16 security-regression suites and a story-driven UAT studio with 442 checks." }
+        ],
+        "outcome": "One API and one checkout over 20 rails, a ledger that can prove its own balances every minute, and a release process (signed reproducible builds, PKI, validated point-in-time recovery) ready for a regulated launch. The platform is in pre-production.",
+        "metrics": [
+          { "value": "20", "label": "payment rails" },
+          { "value": "1,150+", "label": "API routes" },
+          { "value": "123", "label": "data models" },
+          { "value": "25k+", "label": "tests per full run" },
+          { "value": "1,311", "label": "Rust parity vectors" },
+          { "value": "32/32", "label": "live-shadow checks" },
+          { "value": "2.5×", "label": "ledger posting throughput", "note": "raw-SQL path, single thread: 255 → 628 posts/s" },
+          { "value": "28", "label": "background workers" }
+        ],
+        "architecture": {
+          "caption": "Only the core can touch money. Everything else talks to it over mutual TLS.",
+          "layers": [
+            { "label": "Portals", "nodes": [{ "name": "Merchant" }, { "name": "Checkout", "detail": "EN/AR · RTL" }, { "name": "Back office" }, { "name": "Android guide" }] },
+            { "label": "Edge · mTLS 1.3", "nodes": [{ "name": "merchant-back" }, { "name": "checkout-back" }, { "name": "admin-back" }] },
+            { "label": "Core", "emphasis": true, "nodes": [{ "name": "Ledger" }, { "name": "Rail engine" }, { "name": "Governance / AML" }, { "name": "Vault / KMS" }, { "name": "28 workers" }] },
+            { "label": "Data", "nodes": [{ "name": "PostgreSQL 18", "detail": "replicas · PgBouncer" }, { "name": "Audit DB", "detail": "append-only" }, { "name": "Valkey", "detail": "non-authoritative" }, { "name": "Object storage" }] },
+            { "label": "Rails", "nodes": [{ "name": "20 regional providers" }, { "name": "Rail emulator", "detail": "chaos scenarios" }] }
+          ]
+        },
+        "honesty": "Implementation was accelerated with AI coding agents working from my architecture and specs; every change was gated on compile, lint, golden-vector parity and full test runs."
+      },
+      "resumeBullets": [
+        "Architected a multi-rail payment gateway: a private core owning PostgreSQL 18 and the ledger plus three mTLS-isolated edge services, integrating 20 regional payment rails through one data-driven flow engine",
+        "Built a sharded, append-only double-entry ledger with idempotent posting, gapless per-shard sequences, verified checkpoints and a 60-second invariant monitor; a raw-SQL posting path raised throughput 2.5×",
+        "Embedded compliance in the payment path: a 22-stage guard with sanctions screening (Arabic name normalisation), 7 AML rule types, Redis velocity limits and database-enforced maker-checker approvals",
+        "Led a TypeScript-to-Rust port (ntex, tokio, sqlx; 30 crates): 1,154 routes, 1,311 byte-level parity vectors, 5,092 passing tests and a 32/32 live-shadow run of the release binaries",
+        "Built the verification stack: an emulator for 20 rails with chaos scenarios, a 10k-iteration money fuzzer, 16 security-regression suites and a 442-check story-driven UAT studio"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "voucher-platform",
+      "order": 2,
+      "tier": "flagship",
+      "code": "CASE-02",
+      "title": "Voucher & Bill-Payment Routing Platform",
+      "org": "NeomPay",
+      "period": { "start": "2026-10", "end": "present" },
+      "status": "pre-production",
+      "tags": ["fintech", "platform", "architecture"],
+      "stack": ["TypeScript", "Bun", "Express 5", "Zod 4", "Prisma 7", "MariaDB", "Vue 3.5", "Vuetify 3", "vue-i18n", "ECharts", "React 19", "Vite 7", "Playwright"],
+      "summary": "A fulfilment and routing layer for digital vouchers and bill payments. Client apps call one API; the platform picks the **cheapest eligible supplier**, runs that supplier's purchase protocol, extracts the voucher and stores it encrypted, without ever risking a double purchase.",
+      "caseStudy": {
+        "role": "Sole architect & engineer",
+        "problem": "Every supplier has a different API, auth scheme and failure semantics. A naive retry after a timeout can buy the same voucher twice, and a duplicate purchase is worse than a delayed answer.",
+        "approach": [
+          { "title": "Suppliers as configuration", "text": "Per-supplier auth, an ordered query stack (10 parameter types), success checks and extraction selectors. Onboarding a new supplier needs no code." },
+          { "title": "Six auth methods", "text": "From permanent and refresh tokens to RFC 9421-style ECDSA P-256 HTTP message signatures with optional response verification, plus single-flight, jittered token refresh." },
+          { "title": "Routing the client can't game", "text": "Offers are ranked by price, then admin priority. Clients receive an opaque, HMAC-signed `product_key` and never choose the supplier." },
+          { "title": "Double-purchase-safe purchasing", "text": "A unique `(token, Idempotency-Key)` with a PENDING row written before any supplier call; concurrent duplicates replay the original. Fallback happens only when a failure provably happened before the supplier acted. Timeouts and later-step failures become `UNKNOWN`, resolved by a super-admin with an audit record." },
+          { "title": "Bring-your-own-AI catalog curation", "text": "The server never calls a model. It exports a content-addressed, redacted snapshot and a prompt kit generated from the live Zod schema; any AI returns a spec, which passes five validation layers and a three-way-merge planner before a human applies it in one transaction, with undo." },
+          { "title": "Security posture", "text": "AES-256-GCM secrets with key IDs for rotation, hash-only API tokens, Argon2id, an SSRF guard covering IPv6 transition ranges, log and audit redaction, 4-role RBAC and a cryptographically separate live/test boundary." },
+          { "title": "One-command deployment", "text": "Zod-validated config, atomic symlink releases, a database backup before every migration and a health-gated automatic rollback." }
+        ],
+        "outcome": "Partner apps get one catalog and one purchase endpoint over many suppliers, operators get an EN/AR back office with an in-app academy, and every ambiguous purchase lands in an explicit, auditable state instead of a silent duplicate.",
+        "metrics": [
+          { "value": "~100", "label": "REST endpoints" },
+          { "value": "28", "label": "data models" },
+          { "value": "6", "label": "supplier auth methods" },
+          { "value": "0", "label": "lines of per-supplier code" },
+          { "value": "185", "label": "backend tests" },
+          { "value": "37", "label": "live E2E tests" },
+          { "value": "150+", "label": "smoke checks" },
+          { "value": "5", "label": "AI-import validation layers" }
+        ],
+        "architecture": {
+          "caption": "Clients never pick the supplier; the platform does, and it never guesses.",
+          "layers": [
+            { "label": "Clients", "nodes": [{ "name": "Partner apps", "detail": "public API" }, { "name": "Demo checkout", "detail": "React 19" }] },
+            { "label": "Back office", "nodes": [{ "name": "Admin SPA", "detail": "Vue 3.5 · EN/AR" }, { "name": "Operator academy" }] },
+            { "label": "API", "nodes": [{ "name": "Public /api/v1" }, { "name": "Admin API", "detail": "JWT · RBAC" }, { "name": "Auth" }] },
+            { "label": "Core", "emphasis": true, "nodes": [{ "name": "Best-price router" }, { "name": "Idempotent purchase engine" }, { "name": "Supplier protocol engine" }, { "name": "Catalog AI importer" }] },
+            { "label": "Data", "nodes": [{ "name": "MariaDB", "detail": "Prisma 7" }, { "name": "Encrypted vault fields" }, { "name": "Content-hashed assets" }] }
+          ]
+        },
+        "honesty": "Built from milestone design briefs I wrote and implemented with AI coding agents under explicit guardrails and quality gates."
+      },
+      "resumeBullets": [
+        "Architected and built a multi-supplier voucher and bill-payment routing platform (Bun, Express 5, Prisma 7, MariaDB, Vue 3): ~100 REST endpoints and supplier onboarding by configuration, with no per-supplier code",
+        "Designed double-purchase-safe purchasing: idempotency keys, server-side best-price routing, fallback only on failures that happened before the supplier acted, and an audited UNKNOWN reconciliation state",
+        "Implemented a supplier-integration engine with 6 auth methods, including RFC 9421-style ECDSA P-256 HTTP message signatures and single-flight token refresh",
+        "Delivered a bring-your-own-AI catalog pipeline: schema-generated prompt kits, five validation layers, SSRF-safe asset ingestion and transactional apply/undo with three-way merge"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "treasury-ledger",
+      "order": 3,
+      "tier": "featured",
+      "code": "PRJ-03",
+      "title": "Treasury-Rooted Double-Entry Ledger",
+      "org": "NeomPay",
+      "status": "design",
+      "tags": ["fintech", "architecture"],
+      "stack": ["Ledger design", "Reconciliation", "GAAP", "PostgreSQL"],
+      "summary": "Every balance traces to a single Treasury Account. Per-account checkpoint snapshots keep balance reads fast, and a scheduled reconciliation proves that treasury equals wallets plus income, AML-hold and chargeback-reserve balances.",
+      "resumeBullets": [],
+      "show": { "site": true, "resume": false }
+    },
+
+    {
+      "id": "loyalty-engine",
+      "order": 4,
+      "tier": "featured",
+      "code": "PRJ-04",
+      "title": "Loyalty & Rewards Engine",
+      "org": "NeomPay",
+      "status": "design",
+      "tags": ["fintech", "architecture"],
+      "stack": ["Rule engine", "Dual ledger", "Anti-abuse"],
+      "summary": "A dual-ledger design that keeps points off the money ledger, so rewards can never create phantom funds. A rule engine (profile × service; fixed, tiered, percentage), versioned rates, anti-abuse controls and a monthly three-way reconciliation.",
+      "resumeBullets": [
+        "Designed a treasury-rooted wallet ledger, a dual-ledger loyalty engine and the 12-digit wallet ID spec (Feistel-permuted sequence, Luhn checksum, typed codes)"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "saraf",
+      "order": 5,
+      "tier": "standard",
+      "code": "PRJ-05",
+      "title": "Saraf · Multi-Tenant Banking SaaS",
+      "org": "Saraf",
+      "status": "in-progress",
+      "tags": ["fintech", "platform"],
+      "stack": ["Node.js", "MySQL", "Vue", "React"],
+      "summary": "A banking and currency-exchange platform on a double-entry accounting core: branch-specific balances, fees, debt tracking and exchange workflows, with every transaction balanced, auditable and traceable. Includes GAAP-compliant accounting with central-bank reporting integration.",
+      "resumeBullets": [
+        "Designed a multi-tenant banking and currency-exchange SaaS on a double-entry core: branch balances, fees, debt tracking and exchange workflows with GAAP-compliant, auditable accounting"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "elhelga",
+      "order": 6,
+      "tier": "standard",
+      "code": "PRJ-06",
+      "title": "Elhelga · Currency Market Intelligence",
+      "org": "Elhelga",
+      "status": "production",
+      "tags": ["platform"],
+      "stack": ["Node.js", "WebSocket", "Vue 3", "Flutter"],
+      "summary": "A real-time platform for the Libyan currency market: ingests live exchange rates, detects meaningful changes and pushes them over WebSocket, WhatsApp and Facebook. Replaced fragile Puppeteer automation with Baileys and the official Pages API.",
+      "resumeBullets": [
+        "Own change detection, overlap-protected scheduling, subscriptions and payments for a real-time currency-rate platform pushing updates over WebSocket, WhatsApp and Facebook",
+        "Replaced fragile Puppeteer automation with Baileys and the official Pages API; ship the Vue 3 web and Flutter mobile clients"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "textly",
+      "order": 7,
+      "tier": "standard",
+      "code": "PRJ-07",
+      "title": "Textly · SMS & WhatsApp SaaS",
+      "org": "Textly SMS",
+      "status": "production",
+      "tags": ["platform"],
+      "stack": ["Go", "Next.js", "Expo", "MySQL"],
+      "summary": "Co-built a multi-tenant messaging platform around a subscription and points usage model. The Go WhatsApp gateway (whatsmeow) uses a consistent-hash proxy manager to give each tenant a stable upstream proxy, cutting ban risk.",
+      "resumeBullets": [
+        "Co-architected a multi-tenant SMS and WhatsApp SaaS; built the Go gateway (whatsmeow) with a consistent-hash proxy manager giving each tenant a stable upstream, cutting ban risk",
+        "Built the Next.js and Expo clients and the subscription and points usage model"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "js-katana",
+      "order": 8,
+      "tier": "standard",
+      "code": "PRJ-08",
+      "title": "JS-Katana · Open-Source Framework",
+      "org": "Aramtech",
+      "status": "open-source",
+      "tags": ["open-source", "platform"],
+      "stack": ["TypeScript", "Bun", "WebSocket"],
+      "summary": "A TypeScript-first web server framework on Bun with file-based routing and a dual HTTP/WebSocket transport that switches dynamically for reliability and performance.",
+      "resumeBullets": [],
+      "resumeLine": "TypeScript-first web server framework on Bun with file-based routing and a dual HTTP/WebSocket transport that switches dynamically (MIT)",
+      "links": [{ "label": "Source on GitHub", "url": "https://github.com/selmotamed-ctrl/js-katana", "kind": "repo" }],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "rfid-dsl",
+      "order": 9,
+      "tier": "standard",
+      "code": "PRJ-09",
+      "title": "RFID Platform & Enterprise DSL",
+      "org": "Aramtech",
+      "status": "delivered",
+      "tags": ["embedded", "platform"],
+      "stack": ["Embedded Node.js", "Vue", "React Native", "DSL design"],
+      "summary": "An end-to-end RFID platform, from real-time Node.js runtimes on reader hardware up to Vue and React Native apps. Also designed a custom DSL that made business-system infrastructure extensible without per-feature code.",
+      "resumeBullets": [
+        "Built an end-to-end RFID platform, from real-time Node.js runtimes on reader hardware to Vue and React Native apps",
+        "Designed an enterprise DSL that made business-system infrastructure extensible without per-feature code; authored a full TPA healthcare implementation blueprint"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "robotics",
+      "order": 10,
+      "tier": "standard",
+      "code": "PRJ-10",
+      "title": "Robotics Sub-OS",
+      "org": "Stream Business Incubator",
+      "status": "delivered",
+      "tags": ["embedded"],
+      "stack": ["ROS", "LiDAR", "C/C++", "Python"],
+      "summary": "Led programming for an abstract robotics platform with custom dashboards on a distributed sub-OS. Integrated microcontrollers, a central action server, LiDAR-based autonomous navigation and sensor fusion into one delivered system.",
+      "resumeBullets": [
+        "Led robotics software on a distributed sub-OS: microcontrollers, a central action server, LiDAR-based autonomous navigation and sensor fusion"
+      ],
+      "show": { "site": true, "resume": true }
+    },
+
+    {
+      "id": "tpa-blueprint",
+      "order": 11,
+      "tier": "standard",
+      "code": "PRJ-11",
+      "title": "TPA Healthcare Blueprint",
+      "org": "Aramtech",
+      "status": "design",
+      "tags": ["architecture"],
+      "stack": ["Architecture", "Healthcare", "Documentation"],
+      "summary": "A full technical implementation blueprint for a third-party-administrator healthcare platform, including domain primers that bring engineers new to insurance up to speed.",
+      "resumeBullets": [],
+      "show": { "site": true, "resume": false }
+    }
+  ],
+
+  "work": [
+    {
+      "id": "neom",
+      "order": 1,
+      "org": "Neom (NeomPay)",
+      "role": "Software Architect",
+      "start": "2026",
+      "end": "present",
+      "location": "Tripoli, Libya",
+      "summary": "Payment gateway, voucher routing, treasury ledger and loyalty platforms, end to end.",
+      "highlights": [
+        "Architected the multi-rail payment gateway and the voucher & bill-payment routing platform (see case files above).",
+        "Designed the treasury-rooted wallet ledger and the dual-ledger loyalty engine.",
+        "Authored the formal spec for the 12-digit wallet ID (Feistel-permuted sequence, Luhn checksum, typed codes)."
+      ],
+      "resumeBullets": [],
+      "resumeBulletCap": 8,
+      "projectIds": ["payment-gateway", "voucher-platform", "loyalty-engine", "treasury-ledger"],
+      "show": { "site": true, "resume": true }
+    },
+    {
+      "id": "elhelga",
+      "order": 2,
+      "org": "Elhelga",
+      "role": "Software Engineer",
+      "start": "2026-06",
+      "end": "present",
+      "summary": "Real-time currency-market platform: backend, scheduling, payments and clients.",
+      "highlights": [
+        "Own change detection, overlap-protected scheduling, subscriptions, payments and the Vue 3 and Flutter clients."
+      ],
+      "resumeBullets": [],
+      "resumeBulletCap": 2,
+      "projectIds": ["elhelga"],
+      "show": { "site": true, "resume": true }
+    },
+    {
+      "id": "saraf",
+      "order": 3,
+      "org": "Saraf",
+      "role": "Software Engineer",
+      "start": "2026-02",
+      "end": "present",
+      "summary": "Multi-tenant banking and currency-exchange SaaS on a double-entry core.",
+      "highlights": ["Designed a multi-tenant banking and currency-exchange SaaS on a double-entry core."],
+      "resumeBullets": [],
+      "resumeBulletCap": 1,
+      "projectIds": ["saraf"],
+      "show": { "site": true, "resume": true }
+    },
+    {
+      "id": "tawasol",
+      "order": 4,
+      "org": "Tawasol Libya",
+      "role": "Lead Software Engineer",
+      "start": "2025-05",
+      "end": "2026-04",
+      "summary": "Led Vue 3 dashboards used by thousands of employees and customers.",
+      "highlights": [
+        "Led Vue 3 dashboards used by thousands of employees and customers, backed by C# services; owned performance and UI consistency."
+      ],
+      "resumeBullets": [
+        "Led development of Vue 3 dashboards used by thousands of employees and customers, backed by C# services; owned performance and UI consistency"
+      ],
+      "projectIds": [],
+      "show": { "site": true, "resume": true }
+    },
+    {
+      "id": "textly",
+      "order": 5,
+      "org": "Textly SMS",
+      "role": "Software Engineer",
+      "start": "2025-04",
+      "end": "present",
+      "summary": "Core architecture, Go WhatsApp gateway, Next.js and Expo clients.",
+      "highlights": [
+        "Core architecture, the Go WhatsApp gateway, Next.js and Expo clients and reliable message orchestration."
+      ],
+      "resumeBullets": [],
+      "resumeBulletCap": 2,
+      "projectIds": ["textly"],
+      "show": { "site": true, "resume": true }
+    },
+    {
+      "id": "aramtech",
+      "order": 6,
+      "org": "Aramtech Libya",
+      "role": "Software Engineer",
+      "start": "2022-02",
+      "end": "2025-03",
+      "summary": "Led JS-Katana, built the RFID platform and the enterprise DSL, wrote the TPA blueprint.",
+      "highlights": [
+        "Led JS-Katana, built the RFID platform, designed the enterprise DSL and wrote the TPA healthcare blueprint."
+      ],
+      "resumeBullets": [],
+      "resumeBulletCap": 3,
+      "projectIds": ["rfid-dsl", "tpa-blueprint"],
+      "show": { "site": true, "resume": true }
+    },
+    {
+      "id": "stream",
+      "order": 7,
+      "org": "Stream Business Incubator",
+      "role": "Head of Programming",
+      "start": "2021-02",
+      "end": "2022-03",
+      "summary": "Robotics software: distributed sub-OS, LiDAR navigation and sensor fusion.",
+      "highlights": ["Led robotics software: distributed sub-OS, LiDAR navigation and sensor fusion."],
+      "resumeBullets": [],
+      "resumeBulletCap": 1,
+      "projectIds": ["robotics"],
+      "show": { "site": true, "resume": true }
+    },
+    {
+      "id": "tafawoek",
+      "order": 8,
+      "org": "Tafawoek",
+      "role": "IT Manager & Programmer",
+      "start": "2019-04",
+      "end": "2021-01",
+      "summary": "Medical-instrument integration, Laravel and Vue apps, server administration.",
+      "highlights": [
+        "Python protocols connecting medical instruments to an API; Laravel and Vue apps; server administration."
+      ],
+      "resumeBullets": [
+        "Wrote Python protocol drivers connecting medical instruments to an API; built Laravel and Vue apps and administered servers"
+      ],
+      "projectIds": [],
+      "show": { "site": true, "resume": true }
+    }
+  ],
+
+  "education": [
+    {
+      "institution": "University of Tripoli",
+      "area": "Electrical, Electronics & Communications Engineering",
+      "studyType": "B.Sc.",
+      "start": "2015",
+      "end": "2020",
+      "show": { "site": true, "resume": true }
+    }
+  ],
+
+  "skills": [
+    { "id": "languages", "label": "Languages", "order": 1, "resume": true, "items": ["TypeScript", "JavaScript", "Rust", "Go", "Python", "PHP", "C / C++", "Dart", "Java", "Kotlin"] },
+    { "id": "backend", "label": "Backend & Systems", "order": 2, "resume": true, "items": ["Node.js", "Bun", "Express", "ntex / tokio", "Prisma", "Zod", "FastAPI", "Laravel", "WebSockets", "Queues & outbox", "Microservices", "mTLS / PKI"] },
+    { "id": "frontend", "label": "Frontend & Mobile", "order": 3, "resume": true, "items": ["Vue 3", "React", "Next.js", "Vuetify", "Flutter", "React Native / Expo", "Tailwind", "i18n / RTL"] },
+    { "id": "data", "label": "Data & Infra", "order": 4, "resume": true, "items": ["PostgreSQL", "PgBouncer", "MySQL / MariaDB", "Redis / Valkey", "MongoDB", "SQLite", "Docker", "Linux", "nginx", "nftables", "CI/CD"] },
+    { "id": "fintech", "label": "Fintech", "order": 5, "resume": true, "items": ["Double-entry accounting", "Ledger design", "Payment gateways", "Idempotency", "KYC / KYB / AML", "Reconciliation", "Maker-checker", "Multi-tenancy"] },
+    { "id": "quality", "label": "Quality", "order": 6, "resume": true, "items": ["Playwright", "Vitest", "bun test", "cargo nextest", "Golden-vector parity", "Fuzzing", "UAT design"] },
+    { "id": "embedded", "label": "Embedded & Robotics", "order": 7, "resume": false, "items": ["ROS", "LiDAR", "RFID", "Arduino / Teensy", "Sensor fusion"] }
+  ],
+
+  "languages": [
+    { "language": "Arabic", "fluency": "Native" },
+    { "language": "English", "fluency": "Professional working proficiency" }
+  ],
+
+  "ui": {
+    "skip": "Skip to content",
+    "themeToggle": "Toggle dark mode",
+    "nav": { "work": "Work", "experience": "Experience", "skills": "Skills", "contact": "Contact", "resume": "Résumé", "menu": "Menu" },
+    "hero": {
+      "ctaWork": "View the work",
+      "ctaResume": "Download résumé",
+      "spec": [
+        { "k": "Role", "v": "Senior Full Stack Engineer" },
+        { "k": "Base", "v": "Tripoli, LY · UTC+2" },
+        { "k": "Focus", "v": "Payments · Ledgers · Distributed systems" },
+        { "k": "Stack", "v": "TypeScript/Bun · Rust · PostgreSQL · Vue" }
+      ],
+      "stats": [
+        { "value": { "derive": "years" }, "label": "years shipping" },
+        { "value": "20", "label": "payment rails integrated" },
+        { "value": { "derive": "languages" }, "label": "programming languages" },
+        { "value": { "derive": "companies" }, "label": "teams & companies" }
+      ]
+    },
+    "sections": {
+      "flagship": { "title": "Flagship work", "sub": "Two recent systems where the cost of being wrong is measured in money. Open the diagrams to see how they hold together." },
+      "work": { "title": "More systems", "sub": "From wallet ledgers and messaging gateways to robotics. The common thread is correctness under real-world constraints." },
+      "experience": { "title": "Experience", "sub": "Several concurrent engagements, because good systems are rarely built in isolation." },
+      "skills": { "title": "Full stack, plus the layers beneath", "sub": "From microcontroller firmware to double-entry accounting to pixel-level UI." },
+      "contact": { "title": "Let's build something that has to be right", "sub": "Looking for a full stack engineer for fintech, payments or distributed systems? I'd love to talk." }
+    },
+    "caseStudy": { "problem": "Problem", "approach": "Approach", "outcome": "Outcome", "metrics": "By the numbers", "architecture": "Architecture", "stack": "Stack", "role": "Role" },
+    "filters": [
+      { "tag": "all", "label": "All" },
+      { "tag": "fintech", "label": "Fintech" },
+      { "tag": "platform", "label": "Platforms" },
+      { "tag": "architecture", "label": "Architecture" },
+      { "tag": "embedded", "label": "Embedded" },
+      { "tag": "open-source", "label": "Open source" }
+    ],
+    "status": {
+      "production": "In production",
+      "pilot": "Pilot",
+      "pre-production": "Pre-production",
+      "open-source": "Open source",
+      "delivered": "Delivered",
+      "design": "Designed",
+      "in-progress": "In progress"
+    },
+    "concurrent": "Concurrent",
+    "copy": { "copy": "Copy", "copied": "Copied" },
+    "resume": {
+      "title": "Résumé",
+      "download": "Download PDF",
+      "viewWeb": "View as web page",
+      "back": "Back to portfolio",
+      "headings": { "summary": "Summary", "skills": "Skills", "experience": "Experience", "projects": "Projects", "education": "Education", "languages": "Languages" }
+    },
+    "footer": { "builtFrom": "Built from profile.json", "data": "resume.json" },
+    "notFound": { "title": "404 — Not in the ledger", "text": "This page doesn't exist. Every other entry balances, though.", "home": "Back to the portfolio" }
+  }
+}
